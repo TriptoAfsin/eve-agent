@@ -1,0 +1,21 @@
+# The "Eve Agent + Next.js" template: the Next.js chat app (apps/web) with the agent embedded by eve/next.
+# Railway builds this file because the template's service sets its Dockerfile path to Dockerfile.next.
+FROM node:24-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# eve build first: next start runs the agent from .output. next build bundles the app's UI packages.
+RUN npx eve build && npx next build apps/web && rm -rf apps/web/.next/cache
+
+FROM node:24-slim
+ENV NODE_ENV=production
+WORKDIR /app
+# node_modules stays whole: next start needs next, react and eve at run time (they are devDependencies so the
+# agent-only Dockerfile can prune them).
+COPY --from=build /app /app
+# Sessions live here; the template mounts a volume on it. The agent listens on 127.0.0.1:4274, Next on PORT.
+RUN mkdir -p /app/.eve/.workflow-data
+EXPOSE 3000
+# Run next itself, not through npx or npm: npm reports Railway's stop signal (SIGTERM) as a failed command.
+CMD ["node", "node_modules/next/dist/bin/next", "start", "apps/web", "-H", "0.0.0.0"]

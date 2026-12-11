@@ -11,7 +11,7 @@
 </p>
 
 A self-hosted AI agent on Railway, built on [Eve](https://github.com/vercel/eve): durable sessions on a volume,
-a shell and file sandbox, a small chat page and the full eve HTTP API, on your own model key: Claude, GPT, Gemini, Grok, DeepSeek, Kimi, GLM, any OpenAI-compatible API, or Vercel AI Gateway.
+a shell and file sandbox, a small chat page (or a full Next.js chat app) and the full eve HTTP API, on your own model key: Claude, GPT, Gemini, Grok, DeepSeek, Kimi, GLM, any OpenAI-compatible API, or Vercel AI Gateway.
 
 ## Screenshots
 
@@ -84,6 +84,34 @@ curl -u admin:<ADMIN_PASSWORD> -H "Content-Type: application/json" \
 npx eve remote connect --url https://admin:<ADMIN_PASSWORD>@<your-agent-domain>
 ```
 
+## Eve Agent + Next.js
+
+The same agent with a full chat app in front of it, built with [Next.js](https://nextjs.org) from Eve's own web
+chat (`apps/web`): streaming replies with Markdown and code, tool calls as cards, approvals and questions answered
+in the chat, one link per conversation (`/s/<id>`), light and dark.
+
+<p align="center">
+  <img src="docs/screenshots/next-chat-dark.png" alt="The Next.js chat app, dark mode" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/next-sign-in.png" alt="Sign-in: the page says the password is in Railway, Variables, ADMIN_PASSWORD" width="49%" />
+  <img src="docs/screenshots/next-chat-light.png" alt="The Next.js chat app, light mode" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/next-phone-chat-dark.png" alt="The Next.js chat app on a phone" width="30%" />
+</p>
+
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_CODE_NEXT?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
+
+- **One service, `web`**, built from `Dockerfile.next`: `next start` serves the app and runs the agent next to it
+  (`eve/next`), forwarding `/eve/v1/*` to it. Same volume, same model keys.
+- **Sign-in** with the admin password (web → Variables → `ADMIN_PASSWORD`), kept in a cookie for 30 days and
+  signed with `SESSION_SECRET`. Changing either one signs every browser out. The API still takes HTTP Basic auth.
+- **First login:** open the `web` service's domain, paste the password, and chat.
+
+Locally: `npm run bootstrap`, add a model key to `.env`, then `npm run dev:web` and open http://localhost:3000.
+Production build: `npm run build && npm run build:web && npm run start:web`.
+
 ## Run it locally
 
 ```bash
@@ -92,6 +120,7 @@ cd eve-agent
 npm install
 npm run bootstrap   # writes .env with a generated ADMIN_PASSWORD; add one model key to it
 npm run dev         # eve's dev server and terminal UI
+npm run dev:web     # or: the Next.js chat app, with the agent behind it
 ```
 
 Node 24 or newer. No database and no Docker: eve keeps sessions in `.eve/`. For a production run, `npm run build`
@@ -107,6 +136,7 @@ repo to your GitHub account and deploys from your copy. Then change the agent:
 - `agent/tools/`, `agent/skills/`, `agent/connections/`: tools, skills and MCP servers (see eve's docs in
   `node_modules/eve/docs` after `npm install`)
 - `agent/channels/eve.ts`: who may call the API
+- `apps/web/`: the Next.js chat app (colours in `app/globals.css`, the chat in `app/_components/`)
 
 ## Templates in this repo
 
@@ -114,7 +144,7 @@ repo to your GitHub account and deploys from your copy. Then change the agent:
 |---|---|
 | Eve Agent | The agent service with its chat page, a volume and a health check |
 | Eve Agent + <picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/tanstack-emblem-white.svg"><img src="assets/brand/tanstack-emblem-black.svg" alt="" height="14"></picture> [TanStack Start](https://tanstack.com/start/latest) | Planned: the agent plus a chat app built with TanStack Start |
-| Eve Agent + Next.js | Planned: the agent plus a chat app built with Next.js |
+| Eve Agent + Next.js | The agent plus the Next.js chat app in one service (`Dockerfile.next`) |
 
 ## Releases
 
@@ -126,4 +156,4 @@ release ships with the first working template.
 ## License
 
 MIT for the code in this repo. Eve itself is Apache-2.0 (see its own license). Community template: not affiliated
-with or endorsed by Vercel, TanStack, Railway or any model provider named here. Their logos are used only to show what this is built with.
+with or endorsed by Vercel, Next.js, TanStack, Railway or any model provider named here. Their logos are used only to show what this is built with.
