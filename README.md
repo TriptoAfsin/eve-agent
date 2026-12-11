@@ -25,7 +25,7 @@ a shell and file sandbox, a small chat page and the full eve HTTP API, on your o
 
 ## Deploy on Railway
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/yhMTep?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/eve-agent?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
 
 Add one model key on the deploy page (see [Model keys](#model-keys)). The template is a draft until it is published; the button works now.
 
