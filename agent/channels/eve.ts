@@ -16,11 +16,12 @@ const admin: AuthFn = (request) => {
 };
 
 // The Next.js chat app (apps/web) signs the admin in with a cookie; the browser sends it on every /eve/v1/* call.
-// Same principal as HTTP Basic, so the app and API clients see the same sessions.
+// It returns exactly the principal HTTP Basic gives the admin: eve keys session ownership on the authenticator too,
+// so a different name would hide the app's chats from API clients and the other way round.
 const appSession: AuthFn = async (request) => {
   const token = readCookie(request.headers.get("cookie"), SESSION_COOKIE);
   if (!(await verifySessionToken(token))) return null;
-  return { authenticator: "app-session", principalId: adminUsername(), principalType: "user", attributes: {} };
+  return { authenticator: "http-basic", principalId: adminUsername(), principalType: "user", attributes: {} };
 };
 
 export default eveChannel({

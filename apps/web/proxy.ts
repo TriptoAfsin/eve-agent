@@ -9,10 +9,14 @@ export async function proxy(request: NextRequest) {
   if (await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
   const target = new URL("/sign-in", request.url);
   const next = request.nextUrl.pathname + request.nextUrl.search;
-  if (next !== "/") target.searchParams.set("next", next);
+  if (next !== "/" && request.nextUrl.pathname !== "/sign-out") target.searchParams.set("next", next);
   return NextResponse.redirect(target);
 }
 
 export const config = {
-  matcher: ["/((?!sign-in|eve/|_eve_internal/|\\.well-known/|_next/|icon|apple-icon|favicon).*)"],
+  // Everything except sign-in, the agent's own routes (they check the cookie themselves), Next's assets and the
+  // icons. Anchored, so a future /icons or /sign-in-help page is still protected.
+  matcher: [
+    "/((?!sign-in$|eve/|_eve_internal/|\\.well-known/|_next/|icon\\.svg$|apple-icon(?:$|\\?|/)|favicon\\.ico$).*)",
+  ],
 };
