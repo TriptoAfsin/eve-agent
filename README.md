@@ -5,7 +5,7 @@
 <h1 align="center">Eve Agent on Railway</h1>
 
 <p align="center">
-  <a href="https://github.com/TriptoAfsin/eve-agent/releases"><img src="https://img.shields.io/github/v/release/TriptoAfsin/eve-agent?label=release" alt="Latest release"></a>
+  <!-- release badge: add back after the first release -->
   <a href="LICENSE"><img src="https://img.shields.io/github/license/TriptoAfsin/eve-agent" alt="MIT licence"></a>
   <a href="https://vercel.com/eve"><img src="https://img.shields.io/badge/built%20with-Eve-000" alt="Built with Eve"></a>
 </p>
