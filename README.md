@@ -117,7 +117,7 @@ Production build: `npm run build && npm run build:web && npm run start:web`.
 Only the agent: no chat page and no web app, just the HTTP API (`/eve/v1/*`) for your own apps, scripts, Slack bots
 or eve's terminal client. Same agent, model keys, volume and health check as the other templates.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_CODE_HEADLESS?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/KO18QF?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
 
 - **One service, `agent`**, built from `Dockerfile.headless`, which leaves out the `/chat` channel.
 - **Auth:** HTTP Basic with `admin` and the password in agent → Variables → `ADMIN_PASSWORD`. `/eve/v1/health` is public.
