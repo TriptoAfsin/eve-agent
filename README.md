@@ -11,7 +11,7 @@
 </p>
 
 A self-hosted AI agent on Railway, built on [Eve](https://github.com/vercel/eve): durable sessions on a volume,
-a shell and file sandbox, a small chat page and the full eve HTTP API, on your own Anthropic key.
+a shell and file sandbox, a small chat page and the full eve HTTP API, on your own model key: Anthropic, OpenAI, or any provider through Vercel AI Gateway.
 
 ## What you get
 
@@ -27,7 +27,19 @@ a shell and file sandbox, a small chat page and the full eve HTTP API, on your o
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/yhMTep?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
 
-Railway asks for one value, `ANTHROPIC_API_KEY`. The template is a draft until it is published; the button works now.
+Add one model key on the deploy page (see [Model keys](#model-keys)). The template is a draft until it is published; the button works now.
+
+### Model keys
+
+Set at least one. The agent uses the first one that is set, in this order:
+
+| Variable | Provider | `MODEL` (optional) |
+|---|---|---|
+| `AI_GATEWAY_API_KEY` | [Vercel AI Gateway](https://vercel.com/ai-gateway): Anthropic, OpenAI, Google, xAI and more with one key | A gateway ID, e.g. `anthropic/claude-sonnet-5`. Empty: `openai/gpt-6-luna-fast` |
+| `ANTHROPIC_API_KEY` | Anthropic | A Claude model ID. Empty: eve's default Claude model |
+| `OPENAI_API_KEY` | OpenAI | An OpenAI model ID. Empty: eve's default OpenAI model |
+
+Without any key the agent still starts, and the chat page tells you which variable to add.
 
 ### First login
 
@@ -56,7 +68,7 @@ npx eve remote connect --url https://admin:<ADMIN_PASSWORD>@<your-agent-domain>
 git clone https://github.com/TriptoAfsin/eve-agent.git
 cd eve-agent
 npm install
-npm run bootstrap   # writes .env with a generated ADMIN_PASSWORD; add your ANTHROPIC_API_KEY to it
+npm run bootstrap   # writes .env with a generated ADMIN_PASSWORD; add one model key to it
 npm run dev         # eve's dev server and terminal UI
 ```
 
@@ -69,7 +81,7 @@ On Railway, open the `agent` service, then **Settings**, then **Source**, and ch
 repo to your GitHub account and deploys from your copy. Then change the agent:
 
 - `agent/instructions.md`: who the agent is and how it answers
-- `agent/agent.ts`: the model (`ANTHROPIC_MODEL` picks a Claude model without a code change)
+- `agent/agent.ts`: how the model is chosen (`MODEL` picks one without a code change)
 - `agent/tools/`, `agent/skills/`, `agent/connections/`: tools, skills and MCP servers (see eve's docs in
   `node_modules/eve/docs` after `npm install`)
 - `agent/channels/eve.ts`: who may call the API

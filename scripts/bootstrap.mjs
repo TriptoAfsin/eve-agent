@@ -12,9 +12,12 @@ if (existsSync(".env")) {
   console.log("Wrote .env with a generated ADMIN_PASSWORD.");
 }
 
-const key = /^ANTHROPIC_API_KEY=(.+)$/m.exec(readFileSync(".env", "utf8"))?.[1]?.trim();
+const text = readFileSync(".env", "utf8");
+const key = ["AI_GATEWAY_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"].some((name) =>
+  new RegExp(`^${name}=\\S+`, "m").test(text),
+);
 console.log(
   key
     ? "Ready. Run: npm run dev"
-    : "Next: put your Anthropic key in .env as ANTHROPIC_API_KEY (https://console.anthropic.com/settings/keys), then run: npm run dev",
+    : "Next: put one model key in .env (AI_GATEWAY_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY), then run: npm run dev",
 );
