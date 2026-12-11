@@ -101,7 +101,7 @@ in the chat, one link per conversation (`/s/<id>`), light and dark.
   <img src="docs/screenshots/next-phone-chat-dark.png" alt="The Next.js chat app on a phone" width="30%" />
 </p>
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_CODE_NEXT?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/C8SzA-?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
 
 - **One service, `web`**, built from `Dockerfile.next`: `next start` serves the app and runs the agent next to it
   (`eve/next`), forwarding `/eve/v1/*` to it. Same volume, same model keys.
