@@ -112,6 +112,24 @@ in the chat, one link per conversation (`/s/<id>`), light and dark.
 Locally: `npm run bootstrap`, add a model key to `.env`, then `npm run dev:web` and open http://localhost:3000.
 Production build: `npm run build && npm run build:web && npm run start:web`.
 
+## Eve Agent Headless
+
+Only the agent: no chat page and no web app, just the HTTP API (`/eve/v1/*`) for your own apps, scripts, Slack bots
+or eve's terminal client. Same agent, model keys, volume and health check as the other templates.
+
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_CODE_HEADLESS?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
+
+- **One service, `agent`**, built from `Dockerfile.headless`, which leaves out the `/chat` channel.
+- **Auth:** HTTP Basic with `admin` and the password in agent → Variables → `ADMIN_PASSWORD`. `/eve/v1/health` is public.
+- **First call:**
+
+  ```bash
+  curl -u admin:$ADMIN_PASSWORD -H 'content-type: application/json' \
+    -d '{"message":"Hello"}' https://<your-domain>/eve/v1/session
+  ```
+
+  It answers `202` with a session ID; read the reply at `/eve/v1/session/<id>/stream`.
+
 ## Run it locally
 
 ```bash
@@ -145,6 +163,7 @@ repo to your GitHub account and deploys from your copy. Then change the agent:
 | Eve Agent | The agent service with its chat page, a volume and a health check |
 | Eve Agent + <picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/tanstack-emblem-white.svg"><img src="assets/brand/tanstack-emblem-black.svg" alt="" height="14"></picture> [TanStack Start](https://tanstack.com/start/latest) | Planned: the agent plus a chat app built with TanStack Start |
 | Eve Agent + Next.js | The agent plus the Next.js chat app in one service (`Dockerfile.next`) |
+| Eve Agent Headless | The agent and its HTTP API only, no chat page (`Dockerfile.headless`) |
 
 ## Releases
 
