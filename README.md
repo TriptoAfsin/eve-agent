@@ -25,7 +25,9 @@ a shell and file sandbox, a small chat page and the full eve HTTP API, on your o
 
 ## Deploy on Railway
 
-Deploy button: coming with the template. Railway asks for one value, `ANTHROPIC_API_KEY`.
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/yhMTep?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
+
+Railway asks for one value, `ANTHROPIC_API_KEY`. The template is a draft until it is published; the button works now.
 
 ### First login
 
