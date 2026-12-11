@@ -13,6 +13,19 @@
 A self-hosted AI agent on Railway, built on [Eve](https://github.com/vercel/eve): durable sessions on a volume,
 a shell and file sandbox, a small chat page and the full eve HTTP API, on your own model key: Claude, GPT, Gemini, Grok, DeepSeek, Kimi, GLM, any OpenAI-compatible API, or Vercel AI Gateway.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/chat-dark.png" alt="The chat page at /chat, dark mode" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/sign-in.png" alt="Sign-in: the page says the password is in Railway, agent service, Variables, ADMIN_PASSWORD" width="49%" />
+  <img src="docs/screenshots/chat-light.png" alt="The chat page, light mode" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/phone-chat-dark.png" alt="The chat page on a phone" width="30%" />
+</p>
+
 ## What you get
 
 - **One service, `agent`**: the eve server (`eve start`) with the agent in `agent/`.
