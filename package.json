@@ -1,0 +1,29 @@
+{
+  "name": "eve-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#*": "./agent/*"
+  },
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "dev": "eve dev",
+    "build": "eve build",
+    "start": "eve start --host 0.0.0.0",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "ai": "^7.0.172",
+    "eve": "^1.11.0",
+    "just-bash": "^3.6.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

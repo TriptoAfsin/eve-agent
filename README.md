@@ -11,17 +11,74 @@
 </p>
 
 A self-hosted AI agent on Railway, built on [Eve](https://github.com/vercel/eve): durable sessions on a volume,
-tools with human approval, an HTTP and MCP API, and your choice of model provider.
+a shell and file sandbox, a small chat page and the full eve HTTP API, on your own Anthropic key.
 
-> Work in progress. The code, the docs and the "Deploy on Railway" buttons land here once each template is tested.
+## What you get
+
+- **One service, `agent`**: the eve server (`eve start`) with the agent in `agent/`.
+- **A volume** on `/app/.eve/.workflow-data`, so conversations survive redeploys.
+- **A chat page** at `/chat`, and the eve API at `/eve/v1/*` for your own apps, `curl` and `eve remote connect`.
+- **One admin account** from variables: `ADMIN_USERNAME` (default `admin`) and a generated `ADMIN_PASSWORD`.
+  Every API call needs it, as HTTP Basic auth. Without `ADMIN_PASSWORD` the agent refuses everything.
+- **A sandbox without Docker**: eve's just-bash shell and file system (with Python and JavaScript), so the agent's
+  shell and file tools work on Railway.
+
+## Deploy on Railway
+
+Deploy button: coming with the template. Railway asks for one value, `ANTHROPIC_API_KEY`.
+
+### First login
+
+1. Open the `agent` service in Railway, then **Variables**, and copy `ADMIN_PASSWORD`.
+2. Open `https://<your-agent-domain>/chat` and sign in as `admin` with that password.
+
+Forgot it, or want a new one? Change `ADMIN_PASSWORD` in Variables and redeploy.
+
+### Talk to it from code or the terminal
+
+```bash
+# health (public)
+curl https://<your-agent-domain>/eve/v1/health
+
+# start a session with a first message
+curl -u admin:<ADMIN_PASSWORD> -H "Content-Type: application/json" \
+  -d '{"message":"Hello"}' https://<your-agent-domain>/eve/v1/session
+
+# eve's terminal UI against the deployed agent
+npx eve remote connect --url https://admin:<ADMIN_PASSWORD>@<your-agent-domain>
+```
+
+## Run it locally
+
+```bash
+git clone https://github.com/TriptoAfsin/eve-agent.git
+cd eve-agent
+npm install
+npm run bootstrap   # writes .env with a generated ADMIN_PASSWORD; add your ANTHROPIC_API_KEY to it
+npm run dev         # eve's dev server and terminal UI
+```
+
+Node 24 or newer. No database and no Docker: eve keeps sessions in `.eve/`. For a production run, `npm run build`
+then `npm start`, and open `/chat`.
+
+## Make the code yours
+
+On Railway, open the `agent` service, then **Settings**, then **Source**, and choose **Eject**. Railway copies this
+repo to your GitHub account and deploys from your copy. Then change the agent:
+
+- `agent/instructions.md`: who the agent is and how it answers
+- `agent/agent.ts`: the model (`ANTHROPIC_MODEL` picks a Claude model without a code change)
+- `agent/tools/`, `agent/skills/`, `agent/connections/`: tools, skills and MCP servers (see eve's docs in
+  `node_modules/eve/docs` after `npm install`)
+- `agent/channels/eve.ts`: who may call the API
 
 ## Templates in this repo
 
-| Template | Folder | What you get |
-|---|---|---|
-| Eve Agent | `agent/` | The agent service alone, with a volume and a health check |
-| Eve Agent + <picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/tanstack-emblem-white.svg"><img src="assets/brand/tanstack-emblem-black.svg" alt="" height="14"></picture> [TanStack Start](https://tanstack.com/start/latest) | `agent/` + `ui-tanstack/` | The agent plus a chat UI built with TanStack Start |
-| Eve Agent + Next.js | `agent/` + `ui-next/` | The agent plus a chat UI built with Next.js |
+| Template | What you get |
+|---|---|
+| Eve Agent | The agent service with its chat page, a volume and a health check |
+| Eve Agent + <picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/tanstack-emblem-white.svg"><img src="assets/brand/tanstack-emblem-black.svg" alt="" height="14"></picture> [TanStack Start](https://tanstack.com/start/latest) | Planned: the agent plus a chat app built with TanStack Start |
+| Eve Agent + Next.js | Planned: the agent plus a chat app built with Next.js |
 
 ## Releases
 
