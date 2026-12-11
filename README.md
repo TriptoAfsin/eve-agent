@@ -90,6 +90,17 @@ The same agent with a full chat app in front of it, built with [Next.js](https:/
 chat (`apps/web`): streaming replies with Markdown and code, tool calls as cards, approvals and questions answered
 in the chat, one link per conversation (`/s/<id>`), light and dark.
 
+<p align="center">
+  <img src="docs/screenshots/next-chat-dark.png" alt="The Next.js chat app, dark mode" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/next-sign-in.png" alt="Sign-in: the page says the password is in Railway, Variables, ADMIN_PASSWORD" width="49%" />
+  <img src="docs/screenshots/next-chat-light.png" alt="The Next.js chat app, light mode" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/next-phone-chat-dark.png" alt="The Next.js chat app on a phone" width="30%" />
+</p>
+
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_CODE_NEXT?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
 
 - **One service, `web`**, built from `Dockerfile.next`: `next start` serves the app and runs the agent next to it
