@@ -13,4 +13,6 @@ COPY --from=build /app /app
 # Sessions live here; the template mounts a volume on it.
 RUN mkdir -p /app/.eve/.workflow-data
 EXPOSE 3000
-CMD ["npx", "eve", "start", "--host", "0.0.0.0"]
+# Run eve itself, not through npx or npm: npm reports Railway's stop signal (SIGTERM) as a failed command, so every
+# redeploy showed the old deploy as crashed. eve handles SIGTERM and shuts down cleanly on its own.
+CMD ["node", "node_modules/eve/bin/eve.js", "start", "--host", "0.0.0.0"]

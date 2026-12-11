@@ -13,11 +13,21 @@ if (existsSync(".env")) {
 }
 
 const text = readFileSync(".env", "utf8");
-const key = ["AI_GATEWAY_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"].some((name) =>
+const key = [
+  "AI_GATEWAY_API_KEY",
+  "ANTHROPIC_API_KEY",
+  "OPENAI_API_KEY",
+  "GOOGLE_GENERATIVE_AI_API_KEY",
+  "XAI_API_KEY",
+  "DEEPSEEK_API_KEY",
+  "MOONSHOT_API_KEY",
+  "ZAI_API_KEY",
+  "OPENAI_COMPATIBLE_API_KEY",
+].some((name) =>
   new RegExp(`^${name}=\\S+`, "m").test(text),
 );
 console.log(
   key
     ? "Ready. Run: npm run dev"
-    : "Next: put one model key in .env (AI_GATEWAY_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY), then run: npm run dev",
+    : "Next: put one model key in .env (Anthropic, OpenAI, Gemini, Grok, DeepSeek, Kimi, GLM or AI Gateway; see the list there), then run: npm run dev",
 );

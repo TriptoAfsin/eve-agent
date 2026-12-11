@@ -149,6 +149,15 @@ form.composer textarea { resize: none; min-height: 46px; max-height: 200px; }
     $("input").focus();
   });
 
+  let modelError = null;
+
+  // eve can't size a model its catalog doesn't list; say which variable fixes that.
+  function explain(message) {
+    const unknown = message && message.match(/^Cannot select model "([^"]+)"/);
+    if (!unknown) return message;
+    return "The model " + unknown[1] + " isn't in the list this build knows. Set MODEL_CONTEXT_WINDOW (its context window in tokens) in Variables, then redeploy.";
+  }
+
   function handle(event) {
     const data = event.data || {};
     switch (event.type) {
@@ -175,8 +184,21 @@ form.composer textarea { resize: none; min-height: 46px; max-height: 200px; }
         add("note", "The agent is waiting for an approval. Answer it from the API or the eve terminal UI.");
         setBusy(false);
         break;
+      case "model.settled":
+        // A failed model call (a wrong key, an unknown model) ends the turn as cancelled; the reason is only here.
+        if (data.outcome === "failed") {
+          modelError = data.error?.message || modelError;
+          // eve gives every provider's "wrong key" error this Gateway wording, even for a direct Anthropic or DeepSeek key.
+          if (modelError === "AI Gateway received no credentials.") {
+            modelError = "The model provider rejected the API key. Check the key in Variables, then redeploy.";
+          }
+        }
+        break;
       case "turn.settled":
-        if (data.outcome === "failed") add("failed", data.error?.message || "The turn failed. Check the agent's logs in Railway.");
+        if (data.outcome === "failed" || (data.outcome === "cancelled" && modelError)) {
+          add("failed", explain(data.error?.message) || modelError || "The turn failed. Check the agent's logs in Railway.");
+        }
+        modelError = null;
         setBusy(false);
         break;
       case "session.ended":

@@ -11,7 +11,7 @@
 </p>
 
 A self-hosted AI agent on Railway, built on [Eve](https://github.com/vercel/eve): durable sessions on a volume,
-a shell and file sandbox, a small chat page and the full eve HTTP API, on your own model key: Anthropic, OpenAI, or any provider through Vercel AI Gateway.
+a shell and file sandbox, a small chat page and the full eve HTTP API, on your own model key: Claude, GPT, Gemini, Grok, DeepSeek, Kimi, GLM, any OpenAI-compatible API, or Vercel AI Gateway.
 
 ## What you get
 
@@ -35,9 +35,18 @@ Set at least one. The agent uses the first one that is set, in this order:
 
 | Variable | Provider | `MODEL` (optional) |
 |---|---|---|
-| `AI_GATEWAY_API_KEY` | [Vercel AI Gateway](https://vercel.com/ai-gateway): Anthropic, OpenAI, Google, xAI and more with one key | A gateway ID, e.g. `anthropic/claude-sonnet-5`. Empty: `openai/gpt-6-luna-fast` |
-| `ANTHROPIC_API_KEY` | Anthropic | A Claude model ID. Empty: eve's default Claude model |
-| `OPENAI_API_KEY` | OpenAI | An OpenAI model ID. Empty: eve's default OpenAI model |
+| `AI_GATEWAY_API_KEY` | [Vercel AI Gateway](https://vercel.com/ai-gateway): every provider below and more with one key | A gateway ID, e.g. `anthropic/claude-sonnet-5`. Empty: `openai/gpt-6-luna-fast` |
+| `ANTHROPIC_API_KEY` | [Anthropic](https://console.anthropic.com/settings/keys) (Claude) | Empty: `claude-sonnet-5` |
+| `OPENAI_API_KEY` | [OpenAI](https://platform.openai.com/api-keys) (GPT) | Empty: `gpt-6-luna` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) (Gemini) | Empty: `gemini-3.5-flash` |
+| `XAI_API_KEY` | [xAI](https://console.x.ai) (Grok) | Empty: `grok-4.7` |
+| `DEEPSEEK_API_KEY` | [DeepSeek](https://platform.deepseek.com/api_keys) | Empty: `deepseek-v4-pro` |
+| `MOONSHOT_API_KEY` | [Moonshot AI](https://platform.moonshot.ai/console/api-keys) (Kimi) | Empty: `kimi-k3` |
+| `ZAI_API_KEY` | [Z.ai](https://z.ai/manage-apikey/apikey-list) (GLM) | Empty: `glm-5.4` |
+| `OPENAI_COMPATIBLE_API_KEY` | Any OpenAI-compatible API: OpenRouter, Groq, Together, Mistral, a local server. Also set `OPENAI_COMPATIBLE_BASE_URL` (e.g. `https://openrouter.ai/api/v1`) | Required: that service's model ID |
+
+With a direct key, `MODEL` is the provider's own model ID (`claude-opus-5-5`, `gemini-3.1-pro-preview`). For a model
+the build doesn't know yet, the chat page asks for `MODEL_CONTEXT_WINDOW` (its context window in tokens).
 
 Without any key the agent still starts, and the chat page tells you which variable to add.
 
@@ -104,4 +113,4 @@ release ships with the first working template.
 ## License
 
 MIT for the code in this repo. Eve itself is Apache-2.0 (see its own license). Community template: not affiliated
-with or endorsed by Vercel, TanStack or Railway. Their logos are used only to show what this is built with.
+with or endorsed by Vercel, TanStack, Railway or any model provider named here. Their logos are used only to show what this is built with.
