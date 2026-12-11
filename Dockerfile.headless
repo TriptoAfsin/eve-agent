@@ -1,0 +1,19 @@
+# The "Eve Agent Headless" template: the agent and its HTTP API (/eve/v1/*) only, without the /chat page.
+# Railway builds this file because the template sets RAILWAY_DOCKERFILE_PATH=Dockerfile.headless.
+FROM node:24-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# Drop the chat page channel and the Next.js app; everything else is the same agent as the other templates.
+RUN rm -rf agent/channels/web.ts agent/web apps && npx eve build && npm prune --omit=dev
+
+FROM node:24-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build /app /app
+# Sessions live here; the template mounts a volume on it.
+RUN mkdir -p /app/.eve/.workflow-data
+EXPOSE 3000
+# Run eve itself, not through npx or npm: npm reports Railway's stop signal (SIGTERM) as a failed command.
+CMD ["node", "node_modules/eve/bin/eve.js", "start", "--host", "0.0.0.0"]
