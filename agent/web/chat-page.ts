@@ -1,5 +1,8 @@
+import { markdownScript } from "./markdown.js";
+
 // The built-in chat page, served by channels/web.ts. Plain HTML, CSS and JS: no build step, no dependencies.
-// Model output is only ever written with textContent, never as HTML.
+// Model output is only ever written with textContent, never as HTML: replies go through markdown.ts, which builds
+// DOM nodes.
 export const chatPage = /* html */ `<!doctype html>
 <html lang="en">
 <head>
@@ -16,10 +19,14 @@ export const chatPage = /* html */ `<!doctype html>
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --radius: 10px;
+  --code-bg: #f5f5f4; --link: #2563eb;
+  --tok-comment: #78716c; --tok-string: #15803d; --tok-number: #b45309; --tok-keyword: #7c3aed; --tok-call: #1d4ed8;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #0c0a09; --surface: #1c1917; --ink: #f5f5f4; --muted: #a8a29e; --line: #292524;
-    --accent: #f5f5f4; --accent-ink: #0c0a09; --danger: #f87171; --focus: #60a5fa; }
+    --accent: #f5f5f4; --accent-ink: #0c0a09; --danger: #f87171; --focus: #60a5fa;
+    --code-bg: #171412; --link: #7cb4ff;
+    --tok-comment: #8a817c; --tok-string: #86efac; --tok-number: #fdba74; --tok-keyword: #c4b5fd; --tok-call: #93c5fd; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; overflow-x: clip; }
@@ -47,6 +54,47 @@ main { flex: 1; }
 .msg { white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg.user { align-self: flex-end; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; max-width: 85%; }
 .msg.agent { align-self: stretch; }
+.md { white-space: normal; overflow-wrap: break-word; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p, .md ul, .md ol, .md blockquote, .md .table-wrap, .md .codeblock { margin: 0 0 14px; }
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; margin: 24px 0 10px; text-wrap: balance; }
+.md h1 { font-size: 1.5em; } .md h2 { font-size: 1.3em; } .md h3 { font-size: 1.12em; }
+.md h4, .md h5, .md h6 { font-size: 1em; } .md h6 { color: var(--muted); }
+.md strong { font-weight: 650; }
+.md a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.md a:hover { text-decoration-thickness: 2px; }
+.md code { font-family: var(--mono); font-size: .875em; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: .12em .38em; }
+.md ul, .md ol { padding-left: 1.6em; }
+.md li { margin: 4px 0; }
+.md li::marker { color: var(--muted); }
+.md li > p { margin: 0; }
+.md ol.loose > li, .md ul.loose > li { margin: 8px 0; }
+.md li > ul, .md li > ol, .md li > .codeblock, .md li > blockquote, .md li > .table-wrap { margin: 6px 0; }
+.md li.task { list-style: none; }
+.md li.task > input { width: auto; padding: 0; border: 0; margin: 0 .55em 0 -1.5em; vertical-align: -2px; accent-color: var(--accent); }
+.md li.task > input + p { display: inline; }
+.md blockquote { padding: 2px 0 2px 16px; border-left: 3px solid var(--line); color: var(--muted); }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.md .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.md table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.md th, .md td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.md th + th, .md td + td { border-left: 1px solid var(--line); }
+.md thead th { background: var(--code-bg); font-weight: 600; }
+.md tbody tr:last-child td { border-bottom: 0; }
+.md .codeblock { border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+.md .codehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 6px 5px 14px; border-bottom: 1px solid var(--line); font: 12.5px var(--mono); color: var(--muted); }
+.md .codehead button { padding: 3px 10px; font: 12.5px var(--font); border-radius: 6px; background: transparent; color: var(--muted); }
+.md .codehead button:hover { color: var(--ink); background: var(--surface); opacity: 1; }
+.md pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 13.5px/1.6 var(--mono); tab-size: 2; }
+.md pre code { background: none; border: 0; padding: 0; font-size: inherit; border-radius: 0; }
+.md .tok-comment { color: var(--tok-comment); font-style: italic; }
+.md .tok-string { color: var(--tok-string); }
+.md .tok-number { color: var(--tok-number); }
+.md .tok-keyword { color: var(--tok-keyword); }
+.md .tok-call { color: var(--tok-call); }
+.md .math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif; font-style: italic; white-space: nowrap; }
+.md .math-block { margin: 0 0 14px; padding: 12px 16px; overflow-x: auto; text-align: center; white-space: pre; background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius); font: italic 15px/1.6 "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif; }
 .msg.note { color: var(--muted); font-size: 14px; font-family: var(--mono); }
 .msg.failed { color: var(--danger); font-size: 14px; }
 .empty { color: var(--muted); text-align: center; margin-top: 18vh; }
@@ -86,6 +134,7 @@ form.composer textarea { resize: none; min-height: 46px; max-height: 200px; }
 
 <script>
 (() => {
+${markdownScript}
   const $ = (id) => document.getElementById(id);
   const store = sessionStorage;
   let auth = store.getItem("eve-auth");
@@ -94,6 +143,27 @@ form.composer textarea { resize: none; min-height: 46px; max-height: 200px; }
   let streamAbort = null;
   let streaming = false;
   const parts = new Map();
+  const texts = new WeakMap();
+  const pending = new Set();
+  let frame = 0;
+
+  // Replies are Markdown. Re-render at most once a frame while a reply streams in.
+  function renderSoon(el) {
+    pending.add(el);
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
+      for (const target of pending) renderMarkdown(target, texts.get(target) || "");
+      pending.clear();
+      if (nearBottom) window.scrollTo({ top: document.body.scrollHeight });
+    });
+  }
+  function agentText(el, text) {
+    el.classList.add("md");
+    texts.set(el, text);
+    renderSoon(el);
+  }
 
   const headers = () => ({ "content-type": "application/json", authorization: "Basic " + auth });
 
@@ -164,15 +234,18 @@ form.composer textarea { resize: none; min-height: 46px; max-height: 200px; }
       case "content.delta": {
         let el = parts.get(data.partId);
         if (!el) { el = add("agent", ""); parts.set(data.partId, el); }
-        el.textContent += data.delta || "";
+        agentText(el, (texts.get(el) || "") + (data.delta || ""));
         break;
       }
       case "content.completed": {
         const el = parts.get(data.partId);
         if (data.kind !== "text") { el?.remove(); break; }
         const target = el || add("agent", "");
-        if (typeof data.value === "string") target.textContent = data.value;
-        if (data.phase === "narration") target.classList.add("note");
+        if (data.phase === "narration") {
+          pending.delete(target); target.classList.remove("md");
+          target.classList.add("note");
+          target.textContent = typeof data.value === "string" ? data.value : (texts.get(target) || target.textContent);
+        } else if (typeof data.value === "string") agentText(target, data.value);
         break;
       }
       case "call.requested": {

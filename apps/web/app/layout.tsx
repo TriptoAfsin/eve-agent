@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import "katex/dist/katex.min.css";
+import "streamdown/styles.css";
 import "./globals.css";
 
 const sans = Geist({
