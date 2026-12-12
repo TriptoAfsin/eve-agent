@@ -101,7 +101,7 @@ in the chat, one link per conversation (`/s/<id>`), light and dark.
   <img src="docs/screenshots/next-phone-chat-dark.png" alt="The Next.js chat app on a phone" width="30%" />
 </p>
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/C8SzA-?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/eve-agent-nextjs?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
 
 - **One service, `web`**, built from `Dockerfile.next`: `next start` serves the app and runs the agent next to it
   (`eve/next`), forwarding `/eve/v1/*` to it. Same volume, same model keys.
@@ -117,7 +117,7 @@ Production build: `npm run build && npm run build:web && npm run start:web`.
 Only the agent: no chat page and no web app, just the HTTP API (`/eve/v1/*`) for your own apps, scripts, Slack bots
 or eve's terminal client. Same agent, model keys, volume and health check as the other templates.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/KO18QF?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/eve-agent-1?utm_medium=integration&utm_source=button&utm_campaign=eve-agent)
 
 - **One service, `agent`**, built from `Dockerfile.headless`, which leaves out the `/chat` channel.
 - **Auth:** HTTP Basic with `admin` and the password in agent → Variables → `ADMIN_PASSWORD`. `/eve/v1/health` is public.
